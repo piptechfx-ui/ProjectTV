@@ -1,17 +1,21 @@
+import logging
+
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi_limiter.depends import RateLimiter
+
 from app.config import settings
+from app.models.trade import TradeDirection, SignalSource, TradeSignal
 from app.models.webhook import TradingViewWebhook
-from app.models.trade import TradeSignal, TradeDirection, SignalSource
+from app.services.statistics_service import statistics_service
 from app.services.trade_service import trade_service
 from app.websocket.manager import ws_manager
-import logging
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/webhook", tags=["webhook"])
 
 
 @router.post("/tradingview", status_code=200)
+@Depends(RateLimiter(times=60, seconds=60))
 async def tradingview_webhook(
     payload: TradingViewWebhook,
 ):
@@ -39,19 +43,16 @@ async def tradingview_webhook(
 
     await ws_manager.broadcast({
         "type": "new_signal",
-        "data": created.model_dump(),
+        "data": created.model_dump(mode="json"),
     }, channel=payload.channel)
 
     history = await trade_service.get_history(payload.channel)
-    stats = await statistics_service.statistics_service.recalculate(payload.channel, history)
+    stats = await statistics_service.recalculate(payload.channel, history)
 
     await ws_manager.broadcast({
         "type": "statistics_updated",
-        "data": stats.model_dump(),
+        "data": stats.model_dump(mode="json"),
     }, channel=payload.channel)
 
     logger.info(f"Webhook signal received: {direction} {payload.symbol} @ {payload.entry}")
     return {"status": "ok", "signal_id": created.id}
-
-
-from app.services.statistics_service import statistics_service

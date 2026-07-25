@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { TrendingUp, TrendingDown, Radio } from 'lucide-react';
 import { cn, formatPrice, formatTime } from '@/lib/utils';
 import type { TradeSignal } from '@/types';
 import { useTradingStore } from '@/store/useTradingStore';
