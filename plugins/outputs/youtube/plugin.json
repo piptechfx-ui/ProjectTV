@@ -1,0 +1,18 @@
+{
+  "name": "youtube",
+  "version": "1.0.0",
+  "description": "Stream to YouTube via RTMP using FFmpeg",
+  "enabled": true,
+  "type": "output",
+  "output_kind": "video_stream",
+  "config": {
+    "rtmp_url_env": "YOUTUBE_RTMP_URL",
+    "stream_key_env": "YOUTUBE_STREAM_KEY",
+    "resolution": "1920x1080",
+    "fps": 30,
+    "video_codec": "libx264",
+    "audio_codec": "aac",
+    "preset": "veryfast",
+    "keyframe_interval_seconds": 2
+  }
+}

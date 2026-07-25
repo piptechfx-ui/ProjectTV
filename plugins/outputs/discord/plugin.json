@@ -1,0 +1,13 @@
+{
+  "name": "discord",
+  "version": "1.0.0",
+  "description": "Send signals and trade updates to a Discord channel via webhook",
+  "enabled": true,
+  "type": "output",
+  "output_kind": "notification",
+  "config": {
+    "webhook_url_env": "DISCORD_WEBHOOK_URL",
+    "events": ["new_signal", "tp1_hit", "tp2_hit", "tp3_hit", "sl_hit"],
+    "embeds": true
+  }
+}

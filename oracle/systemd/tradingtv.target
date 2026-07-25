@@ -1,0 +1,9 @@
+[Unit]
+Description=TradingTV All Channels Target
+Requires=tradingtv-gold.service
+# Requires=tradingtv-nasdaq.service
+# Requires=tradingtv-forex.service
+# Requires=tradingtv-btc.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    background: linear-gradient(180deg, #0B0E11 0%, #0D1117 100%);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-tv-panel;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-tv-border rounded;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-tv-muted;
+  }
+}
+
+@layer components {
+  .tv-panel {
+    @apply bg-tv-panel border border-tv-border rounded-lg backdrop-blur-sm;
+  }
+
+  .tv-panel-header {
+    @apply flex items-center justify-between px-4 py-2 border-b border-tv-border;
+  }
+
+  .tv-label {
+    @apply text-xs uppercase tracking-wider text-tv-muted font-semibold;
+  }
+
+  .tv-value {
+    @apply font-mono font-semibold text-lg;
+  }
+
+  .buy-badge {
+    @apply inline-flex items-center px-3 py-1 rounded-md bg-buy/10 text-buy font-bold border border-buy/30;
+  }
+
+  .sell-badge {
+    @apply inline-flex items-center px-3 py-1 rounded-md bg-sell/10 text-sell font-bold border border-sell/30;
+  }
+
+  .stat-card {
+    @apply tv-panel p-4 flex flex-col gap-1;
+  }
+
+  .live-dot {
+    @apply w-3 h-3 rounded-full bg-sell animate-pulse-fast;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(42, 46, 57, 0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42, 46, 57, 0.3) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}

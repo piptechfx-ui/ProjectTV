@@ -1,0 +1,32 @@
+{
+  "name": "nasdaq_strategy",
+  "version": "1.0.0",
+  "description": "Pine Script strategy for NASDAQ 100 (US100) intraday trading",
+  "author": "Your Name",
+  "enabled": true,
+  "pine_script": {
+    "file": "strategy.pine",
+    "version": "v5"
+  },
+  "risk_management": {
+    "default_rr": 3.0,
+    "max_risk_percent": 0.5,
+    "max_open_trades": 1,
+    "default_sl_points": 50,
+    "tp_splits": [0.33, 0.33, 0.34]
+  },
+  "session": {
+    "start_hour_utc": 13,
+    "end_hour_utc": 20,
+    "avoid_news": true
+  },
+  "filters": {
+    "avoid_fomc": true,
+    "avoid_nfp": true,
+    "min_volume_multiplier": 1.2
+  },
+  "webhook": {
+    "channel": "nasdaq",
+    "strategy": "nasdaq_strategy"
+  }
+}

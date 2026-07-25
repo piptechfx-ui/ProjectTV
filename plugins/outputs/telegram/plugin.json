@@ -1,0 +1,14 @@
+{
+  "name": "telegram",
+  "version": "1.0.0",
+  "description": "Send signals and trade updates to a Telegram channel / chat",
+  "enabled": true,
+  "type": "output",
+  "output_kind": "notification",
+  "config": {
+    "bot_token_env": "TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID",
+    "events": ["new_signal", "tp1_hit", "tp2_hit", "tp3_hit", "sl_hit"],
+    "parse_mode": "Markdown"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "trade_panel",
+  "version": "1.0.0",
+  "description": "Live trade panel showing entry/TP/SL, direction, RR and progress",
+  "enabled": true,
+  "type": "overlay",
+  "frontend_component": "TradePanel",
+  "config": {
+    "show_rr": true,
+    "show_partial_tps": [true, true, true],
+    "animate_progress_bar": true,
+    "history_depth": 5
+  },
+  "position": {
+    "zone": "right",
+    "width_px": 360,
+    "z_index": 30
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "gold_strategy",
+  "version": "1.0.0",
+  "description": "Pine Script strategy for XAU/USD scalping on 15m timeframe",
+  "author": "Your Name",
+  "enabled": true,
+  "pine_script": {
+    "file": "strategy.pine",
+    "version": "v5"
+  },
+  "risk_management": {
+    "default_rr": 2.5,
+    "max_risk_percent": 1.0,
+    "max_open_trades": 1,
+    "default_sl_pips": 50,
+    "tp_splits": [0.4, 0.3, 0.3]
+  },
+  "session": {
+    "start_hour_utc": 8,
+    "end_hour_utc": 20,
+    "avoid_news": true
+  },
+  "filters": {
+    "min_adx": 25,
+    "max_spread_pips": 2,
+    "avoid_friday_close": true
+  },
+  "webhook": {
+    "endpoint": "/api/webhook/tradingview",
+    "secret_env": "WEBHOOK_SECRET",
+    "alert_message_template": {
+      "secret": "{{secret}}",
+      "channel": "gold",
+      "symbol": "{{ticker}}",
+      "direction": "{{strategy.order.action}}",
+      "entry": "{{strategy.order.price}}",
+      "sl": "{{strategy.stop_loss}}",
+      "tp1": "{{strategy.take_profit.level1}}",
+      "tp2": "{{strategy.take_profit.level2}}",
+      "tp3": "{{strategy.take_profit.level3}}",
+      "timeframe": "{{interval}}",
+      "strategy": "gold_strategy",
+      "comment": "{{strategy.order.comment}}"
+    }
+  }
+}

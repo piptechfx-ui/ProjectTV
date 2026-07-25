@@ -1,0 +1,16 @@
+{
+  "name": "whatsapp",
+  "version": "1.0.0",
+  "description": "Send signals via WhatsApp Business API (Twilio / Meta / Gupshup)",
+  "enabled": false,
+  "type": "output",
+  "output_kind": "notification",
+  "config": {
+    "provider": "twilio",
+    "account_sid_env": "WHATSAPP_ACCOUNT_SID",
+    "api_key_env": "WHATSAPP_API_KEY",
+    "sender_env": "WHATSAPP_SENDER",
+    "recipients_env": "WHATSAPP_RECIPIENTS",
+    "events": ["new_signal", "sl_hit"]
+  }
+}

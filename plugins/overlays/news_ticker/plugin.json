@@ -1,0 +1,21 @@
+{
+  "name": "news_ticker",
+  "version": "1.0.0",
+  "description": "Scrolling economic news / events ticker overlay",
+  "enabled": true,
+  "type": "overlay",
+  "frontend_component": "NewsTicker",
+  "config": {
+    "sources": [
+      "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+    ],
+    "scroll_speed_ms": 40000,
+    "show_impact": ["high", "medium"],
+    "refresh_minutes": 15
+  },
+  "position": {
+    "zone": "top",
+    "height_px": 36,
+    "z_index": 20
+  }
+}

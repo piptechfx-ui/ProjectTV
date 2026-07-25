@@ -1,0 +1,31 @@
+{
+  "name": "forex_strategy",
+  "version": "1.0.0",
+  "description": "Pine Script strategy for EUR/USD + GBP/USD major pairs during London/NY overlap",
+  "author": "Your Name",
+  "enabled": true,
+  "pine_script": {
+    "file": "strategy.pine",
+    "version": "v5"
+  },
+  "risk_management": {
+    "default_rr": 2.0,
+    "max_risk_percent": 1.0,
+    "max_open_trades": 2,
+    "default_sl_pips": 30,
+    "tp_splits": [0.5, 0.5]
+  },
+  "session": {
+    "start_hour_utc": 12,
+    "end_hour_utc": 16,
+    "avoid_news": true
+  },
+  "filters": {
+    "pairs": ["EURUSD", "GBPUSD", "USDJPY"],
+    "max_spread_pips": 1.5
+  },
+  "webhook": {
+    "channel": "forex",
+    "strategy": "forex_strategy"
+  }
+}

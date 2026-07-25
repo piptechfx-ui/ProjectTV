@@ -1,0 +1,18 @@
+{
+  "name": "session_clock",
+  "version": "1.0.0",
+  "description": "Market session countdown overlay with NY / London / Tokyo / Sydney bands",
+  "enabled": true,
+  "type": "overlay",
+  "frontend_component": "SessionClock",
+  "config": {
+    "show_sessions": ["New York", "London", "Tokyo", "Sydney"],
+    "highlight_current": true,
+    "countdown_to": "close"
+  },
+  "position": {
+    "zone": "top-right",
+    "width_px": 260,
+    "z_index": 25
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "nasdaq",
+  "name": "NASDAQ",
+  "symbol": "NAS100",
+  "description": "Live NASDAQ 100 Index Signals",
+  "color": "#3B82F6",
+  "accent": "blue",
+  "tradingview_url": "https://www.tradingview.com/chart/your-nasdaq-chart/",
+  "tradingview_symbol": "OANDA:NAS100USD",
+  "timeframe": "15",
+  "session_timezone": "America/New_York",
+  "session_open": "09:30",
+  "session_close": "16:00",
+  "pips_per_point": 0.1,
+  "price_precision": 2,
+  "stream": {
+    "resolution": "1920x1080",
+    "fps": 30,
+    "video_bitrate": "6000k",
+    "audio_bitrate": "128k"
+  },
+  "notifications": {
+    "telegram": true,
+    "discord": true,
+    "whatsapp": false
+  },
+  "overlays": {
+    "news_ticker": true,
+    "session_clock": true,
+    "trade_panel": true,
+    "ai_commentary": false
+  },
+  "outputs": {
+    "youtube": true,
+    "telegram": true,
+    "discord": true
+  }
+}

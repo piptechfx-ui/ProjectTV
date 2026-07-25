@@ -1,0 +1,93 @@
+# ================
+# Operating System
+# ================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.swp
+*.swo
+*~
+
+# ================
+# Environment & Secrets
+# ================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.aws
+.secrets
+*.pem
+*.key
+id_rsa
+id_ed25519
+.vscode/settings.json
+.idea/
+
+# ================
+# Python / Backend
+# ================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+backend/.venv/
+backend/venv/
+backend/env/
+backend/env.bak/
+backend/.Python
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage
+.coverage
+htmlcov/
+.tox/
+
+# ================
+# Frontend (Node)
+# ================
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.npm
+frontend/package-lock.json.bak
+frontend/yarn.lock.bak
+frontend/yarn-error.log
+frontend/.eslintcache
+frontend/.vite/
+frontend/coverage/
+frontend/.pnpm-store/
+frontend/.svelte-kit/
+
+# ================
+# Docker
+# ================
+docker/ssl/
+*.log
+
+# ================
+# Stream layer
+# ================
+/var/run/*.pid
+/var/run/ffmpeg-stats.log
+/tmp/chrome-profile/
+stream/*.pid
+stream-logs/
+
+# ================
+# Misc
+# ================
+*.bak
+*.patch
+.tmp/
+temp/
+logs/
+*.tar.gz
+*.zip

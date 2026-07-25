@@ -1,0 +1,53 @@
+//@version=5
+// =============================================================================
+// TradingTV Gold Strategy (Template)
+// Export webhook alerts via TradingView alert() calls which map to the
+// `webhook.alert_message_template` defined in plugin.json.
+// =============================================================================
+
+strategy("TradingTV Gold Strategy", overlay=true, default_qty_type=strategy.cash, default_qty_value=1000, commission_type=strategy.commission.percent, commission_value=0.05, initial_capital=10000, margin_long=100, margin_short=100)
+
+// --- Inputs ---
+fast_len   = input.int(20, "Fast EMA")
+slow_len   = input.int(50, "Slow EMA")
+atr_len    = input.int(14, "ATR Length")
+rr_ratio   = input.float(2.5, "Risk / Reward", step=0.1)
+risk_pct   = input.float(1.0, "Risk per Trade %", step=0.1)
+tp1_pct    = input.float(40.0, "TP1 Allocation %", step=5.0)
+tp2_pct    = input.float(30.0, "TP2 Allocation %", step=5.0)
+tp3_pct    = input.float(30.0, "TP3 Allocation %", step=5.0)
+
+// --- Indicators ---
+ema_fast = ta.ema(close, fast_len)
+ema_slow = ta.ema(close, slow_len)
+atr      = ta.atr(atr_len)
+
+plot(ema_fast, color=color.orange, title="Fast EMA")
+plot(ema_slow, color=color.blue,   title="Slow EMA")
+
+// --- Signals ---
+bullish = ta.crossover(ema_fast, ema_slow) and close > ema_slow
+bearish = ta.crossunder(ema_fast, ema_slow) and close < ema_slow
+
+// --- Risk ---
+stop_pips   = atr * 1.5
+tp1_pips    = stop_pips * rr_ratio * (tp1_pct / 100)
+tp2_pips    = stop_pips * rr_ratio * (tp2_pct / 100)
+tp3_pips    = stop_pips * rr_ratio
+trade_qty   = (strategy.equity * (risk_pct / 100)) / stop_pips
+
+if (bullish and strategy.opentrades == 0)
+    strategy.entry("Long", strategy.long, qty=trade_qty)
+    strategy.exit("Exit Long", "Long",
+         stop=close - stop_pips,
+         limit=[close + tp1_pips, close + tp2_pips, close + tp3_pips],
+         qty_percent=[tp1_pct, tp2_pct, tp3_pct])
+    alert("BUY signal for XAUUSD", alert.freq_once_per_bar_close)
+
+if (bearish and strategy.opentrades == 0)
+    strategy.entry("Short", strategy.short, qty=trade_qty)
+    strategy.exit("Exit Short", "Short",
+         stop=close + stop_pips,
+         limit=[close - tp1_pips, close - tp2_pips, close - tp3_pips],
+         qty_percent=[tp1_pct, tp2_pct, tp3_pct])
+    alert("SELL signal for XAUUSD", alert.freq_once_per_bar_close)

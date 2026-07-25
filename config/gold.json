@@ -1,0 +1,38 @@
+{
+  "id": "gold",
+  "name": "GOLD",
+  "symbol": "XAUUSD",
+  "description": "Live Gold (XAU/USD) Signals",
+  "color": "#FF9F0F",
+  "accent": "gold",
+  "tradingview_url": "https://www.tradingview.com/chart/your-gold-chart/",
+  "tradingview_symbol": "OANDA:XAUUSD",
+  "timeframe": "15",
+  "session_timezone": "America/New_York",
+  "session_open": "18:00",
+  "session_close": "17:00",
+  "pips_per_point": 0.1,
+  "price_precision": 2,
+  "stream": {
+    "resolution": "1920x1080",
+    "fps": 30,
+    "video_bitrate": "6000k",
+    "audio_bitrate": "128k"
+  },
+  "notifications": {
+    "telegram": true,
+    "discord": true,
+    "whatsapp": false
+  },
+  "overlays": {
+    "news_ticker": true,
+    "session_clock": true,
+    "trade_panel": true,
+    "ai_commentary": false
+  },
+  "outputs": {
+    "youtube": true,
+    "telegram": true,
+    "discord": true
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "forex",
+  "name": "FOREX",
+  "symbol": "EURUSD",
+  "description": "Live Forex Majors Signals (EUR/USD + GBP/USD + USD/JPY)",
+  "color": "#10B981",
+  "accent": "emerald",
+  "tradingview_url": "https://www.tradingview.com/chart/your-forex-chart/",
+  "tradingview_symbol": "OANDA:EURUSD",
+  "timeframe": "15",
+  "session_timezone": "Europe/London",
+  "session_open": "08:00",
+  "session_close": "17:00",
+  "pips_per_point": 0.0001,
+  "price_precision": 5,
+  "stream": {
+    "resolution": "1920x1080",
+    "fps": 30,
+    "video_bitrate": "6000k",
+    "audio_bitrate": "128k"
+  },
+  "notifications": {
+    "telegram": true,
+    "discord": true,
+    "whatsapp": false
+  },
+  "overlays": {
+    "news_ticker": true,
+    "session_clock": true,
+    "trade_panel": true,
+    "ai_commentary": false
+  },
+  "outputs": {
+    "youtube": true,
+    "telegram": true,
+    "discord": true
+  }
+}
