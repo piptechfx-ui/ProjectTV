@@ -4,25 +4,30 @@ set -euo pipefail
 # =============================================================================
 # One-command deployment helper
 # Usage:
-#   ./deploy gold             # start/restart the gold channel locally
-#   ./deploy gold --remote    # deploy gold to the Oracle VM via SSH
-#   ./deploy gold nasdaq btc  # multi-channel
+#   ./deploy gold                         # start/restart the gold channel locally
+#   ./deploy gold --remote               # deploy gold to Oracle VM (SSH)
+#   ./deploy gold --gcloud               # deploy gold to Google Cloud (gcloud or SSH)
+#   ./deploy gold nasdaq btc             # multi-channel (local only)
 # =============================================================================
 
 CHANNELS=()
-REMOTE=0
+REMOTE_ORACLE=0
+REMOTE_GCP=0
 
 for arg in "$@"; do
   case "$arg" in
-    --remote|-r) REMOTE=1 ;;
+    --remote|--oracle|-r|-o) REMOTE_ORACLE=1 ;;
+    --gcloud|--gcp|-g)       REMOTE_GCP=1 ;;
     -*) echo "Unknown flag: $arg"; exit 2 ;;
     *) CHANNELS+=("$arg") ;;
   esac
 done
 
 if [ ${#CHANNELS[@]} -eq 0 ]; then
-  echo "Usage: $0 <channel> [channel2 ...] [--remote]"
+  echo "Usage: $0 <channel> [channel2 ...] [--remote | --gcloud]"
   echo "  channels: gold nasdaq forex btc"
+  echo "  --remote   Oracle Cloud VM via oracle/docker/deploy.sh"
+  echo "  --gcloud   Google Cloud via google/scripts/deploy.sh (set GOOGLE_VM or GCP_VM_IP env)"
   exit 1
 fi
 
@@ -36,9 +41,15 @@ for ch in "${CHANNELS[@]}"; do
   fi
 done
 
-if [ "$REMOTE" -eq 1 ]; then
+if [ "$REMOTE_ORACLE" -eq 1 ]; then
   echo "Deploying ${CHANNELS[*]} -> Oracle VM"
   bash oracle/docker/deploy.sh "${CHANNELS[@]}"
+  exit 0
+fi
+
+if [ "$REMOTE_GCP" -eq 1 ]; then
+  echo "Deploying ${CHANNELS[*]} -> Google Cloud"
+  bash google/scripts/deploy.sh "${CHANNELS[@]}"
   exit 0
 fi
 

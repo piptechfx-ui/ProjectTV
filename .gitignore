@@ -91,3 +91,22 @@ temp/
 logs/
 *.tar.gz
 *.zip
+
+# ================
+# Terraform (GCP)
+# ================
+google/terraform/.terraform/
+google/terraform/.terraform.lock.hcl
+google/terraform/terraform.tfstate
+google/terraform/terraform.tfstate.*
+google/terraform/terraform.tfvars
+google/terraform/crash.log
+
+# ================
+# Google Cloud SDK
+# ================
+.gcloud/
+application_default_credentials.json
+credentials.json
+google-service-account.json
+*.key.json

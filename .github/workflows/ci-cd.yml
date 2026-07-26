@@ -142,47 +142,73 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy-oracle:
-    name: Deploy to Oracle Cloud VM
+  deploy-target:
+    name: Deploy VM (Oracle or GCP)
     runs-on: ubuntu-latest
     needs: build-and-push-images
     if: |
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - oracle
+          - gcp
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure SSH
+      - name: Skip target if secrets missing
+        id: guard
+        shell: bash
+        run: |
+          set -e
+          HAVE_ORACLE=0; HAVE_GCP=0
+          [ -n "${{ secrets.ORACLE_VM_IP }}${{ secrets.ORACLE_SSH_KEY }}" ] && HAVE_ORACLE=1
+          [ -n "${{ secrets.GCP_SSH_KEY }}${{ secrets.GCP_VM_IP }}${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}" ] && HAVE_GCP=1
+          [ -n "${{ secrets.GCP_VM_IP }}${{ secrets.GCP_SSH_USER }}" ] && HAVE_GCP=1
+          if [ "${{ matrix.target }}" = "oracle" ] && [ "$HAVE_ORACLE" -eq 0 ]; then
+            echo "skip=1" >> $GITHUB_OUTPUT
+            echo "No Oracle secrets configured — skipping Oracle deploy."
+            exit 0
+          fi
+          if [ "${{ matrix.target }}" = "gcp" ] && [ "$HAVE_GCP" -eq 0 ]; then
+            echo "skip=1" >> $GITHUB_OUTPUT
+            echo "No GCP secrets configured — skipping GCP deploy."
+            exit 0
+          fi
+          echo "skip=0" >> $GITHUB_OUTPUT
+
+      ########## ORACLE LEGACY ##########
+      - name: Oracle — Configure SSH
+        if: matrix.target == 'oracle' && steps.guard.outputs.skip == 0
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.ORACLE_SSH_KEY }}" > ~/.ssh/oracle.key
+          printf '%s\n' '${{ secrets.ORACLE_SSH_KEY }}' > ~/.ssh/oracle.key
           chmod 600 ~/.ssh/oracle.key
-          ssh-keyscan -H ${{ secrets.ORACLE_VM_IP }} >> ~/.ssh/known_hosts
+          ssh-keyscan -H ${{ secrets.ORACLE_VM_IP }} >> ~/.ssh/known_hosts 2>/dev/null || true
 
-      - name: Deploy via SSH
+      - name: Oracle — Deploy via SSH
+        if: matrix.target == 'oracle' && steps.guard.outputs.skip == 0
         env:
           CHANNELS: ${{ github.event.inputs.channel || 'gold' }}
           HOST: ${{ secrets.ORACLE_SSH_USER }}@${{ secrets.ORACLE_VM_IP }}
         run: |
-          ssh -i ~/.ssh/oracle.key "$HOST" "
+          ssh -i ~/.ssh/oracle.key -o StrictHostKeyChecking=accept-new "$HOST" "
             set -e
             cd /opt/tradingtv
             echo '==> Pulling latest code'
             git fetch --all
             git reset --hard origin/main
-
             echo '==> Writing .env'
             cat > .env <<'ENVEOF'
           ${{ secrets.PRODUCTION_ENV }}
           ENVEOF
-
             echo '==> Pulling latest images'
             docker compose pull
-
             echo '==> Restarting services'
             docker compose up -d --remove-orphans backend frontend redis nginx
-
             echo '==> Restarting stream(s): ${{ env.CHANNELS }}'
             for ch in ${{ env.CHANNELS }}; do
               sudo systemctl restart tradingtv-\$ch || true
@@ -190,8 +216,104 @@ jobs:
             done
           "
 
-      - name: Verify stream health
+      - name: Oracle — Verify health
+        if: matrix.target == 'oracle' && steps.guard.outputs.skip == 0
         run: |
           sleep 45
           curl -fsSL --max-time 15 "https://${{ secrets.DOMAIN_NAME }}/api/health" || \
           curl -fsSL --max-time 15 "http://${{ secrets.ORACLE_VM_IP }}/api/health"
+
+      ########## GOOGLE CLOUD ##########
+      - name: GCP — Auth via Workload Identity Federation (preferred)
+        if: matrix.target == 'gcp' && steps.guard.outputs.skip == 0 && secrets.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        id: auth-wif
+        uses: google-github-actions/auth@v2
+        continue-on-error: true
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA_EMAIL }}
+          token_format: access_token
+          create_credentials_file: true
+
+      - name: GCP — Configure SSH
+        if: matrix.target == 'gcp' && steps.guard.outputs.skip == 0
+        run: |
+          mkdir -p ~/.ssh
+          if [ -n '${{ secrets.GCP_SSH_KEY }}' ]; then
+            printf '%s\n' '${{ secrets.GCP_SSH_KEY }}' > ~/.ssh/gcp.key
+            chmod 600 ~/.ssh/gcp.key
+          elif [ -n '${{ secrets.GOOGLE_APPLICATION_CREDENTIALS_JSON }}' ] || [ -n '${{ steps.auth-wif.outputs.auth }}' ]; then
+            # use gcloud oslogin IAP-tunnelable key
+            ssh-keygen -t ed25519 -C 'tradingtv-ci' -N '' -f ~/.ssh/gcp.key -q
+            chmod 600 ~/.ssh/gcp.key
+          fi
+          [ -n '${{ secrets.GCP_VM_IP }}' ] && ssh-keyscan -H ${{ secrets.GCP_VM_IP }} >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: GCP — Install gcloud CLI
+        if: matrix.target == 'gcp' && steps.guard.outputs.skip == 0
+        uses: google-github-actions/setup-gcloud@v2
+        continue-on-error: true
+        with:
+          install_components: 'beta'
+
+      - name: GCP — Deploy via SSH (plain SSH key)
+        if: |
+          matrix.target == 'gcp' &&
+          steps.guard.outputs.skip == 0 &&
+          (secrets.GCP_VM_IP != '' && secrets.GCP_SSH_USER != '' && secrets.GCP_SSH_KEY != '')
+        env:
+          CHANNELS: ${{ github.event.inputs.channel || 'gold' }}
+          HOST: ${{ secrets.GCP_SSH_USER }}@${{ secrets.GCP_VM_IP }}
+        run: |
+          ssh -i ~/.ssh/gcp.key -o StrictHostKeyChecking=accept-new "$HOST" "
+            set -e
+            cd /opt/tradingtv
+            echo '==> Pulling latest code'
+            git fetch --all
+            git reset --hard origin/main
+            echo '==> Writing .env'
+            cat > .env <<'ENVEOF'
+          ${{ secrets.PRODUCTION_ENV }}
+          ENVEOF
+            echo '==> Pulling latest images'
+            docker compose pull
+            echo '==> Restarting services'
+            docker compose up -d --remove-orphans backend frontend redis nginx
+            echo '==> Restarting stream(s): ${{ env.CHANNELS }}'
+            for ch in ${{ env.CHANNELS }}; do
+              sudo systemctl restart tradingtv-\$ch || true
+              sudo systemctl status tradingtv-\$ch --no-pager -l | head -n 20 || true
+            done
+          "
+
+      - name: GCP — Deploy via gcloud compute SSH (IAP, when no static IP)
+        if: |
+          matrix.target == 'gcp' &&
+          steps.guard.outputs.skip == 0 &&
+          (secrets.GCP_VM_NAME != '' && secrets.GCP_ZONE != '' && secrets.GCP_SSH_USER == '' && secrets.GCP_VM_IP == '')
+        env:
+          CHANNELS: ${{ github.event.inputs.channel || 'gold' }}
+          VM: ${{ secrets.GCP_VM_NAME }}
+          ZONE: ${{ secrets.GCP_ZONE }}
+        run: |
+          gcloud compute ssh --zone "$ZONE" "$VM" --tunnel-through-iap --command "
+            set -e
+            cd /opt/tradingtv
+            git fetch --all && git reset --hard origin/main
+            cat > .env <<'ENVEOF'
+          ${{ secrets.PRODUCTION_ENV }}
+          ENVEOF
+            docker compose pull
+            docker compose up -d --remove-orphans backend frontend redis nginx
+            for ch in $CHANNELS; do sudo systemctl restart tradingtv-\$ch; done
+          "
+
+      - name: GCP — Verify health
+        if: matrix.target == 'gcp' && steps.guard.outputs.skip == 0
+        run: |
+          sleep 45
+          IP='${{ secrets.GCP_VM_IP }}'
+          [ -z "$IP" ] && IP=$(gcloud compute instances describe '${{ secrets.GCP_VM_NAME }}' --zone='${{ secrets.GCP_ZONE }}' --format='get(networkInterfaces[0].accessConfigs[0].natIP)' 2>/dev/null || true)
+          [ -z "$IP" ] && { echo "Could not resolve GCP VM public IP — skipping health check."; exit 0; }
+          curl -fsSL --max-time 15 "https://${{ secrets.DOMAIN_NAME }}/api/health" || \
+          curl -fsSL --max-time 15 "http://$IP/api/health"

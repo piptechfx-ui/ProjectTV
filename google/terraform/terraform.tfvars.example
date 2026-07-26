@@ -1,0 +1,23 @@
+# Copy this file to `terraform.tfvars` and populate.
+# `terraform.tfvars` is gitignored by the repo-level .gitignore.
+
+gcp_project_id     = "your-gcp-project-id-here"
+region             = "us-central1"
+zone               = "us-central1-a"
+
+# e2-micro is Always-Free eligible *per month* for new accounts.
+# For 24/7 multi-channel YT streaming we recommend: e2-standard-4   (x86)  or  t2a-standard-4  (Ampere ARM, cheaper)
+machine_type       = "e2-medium"
+machine_arch       = "x86_64"
+boot_disk_size_gb  = 200
+
+# 1 VM can run multiple channels by changing `CHANNEL_CONFIG` between systemd service starts.
+# If you need *simultaneous* YouTube streams, use 1 VM per channel (best practice).
+channel_list       = ["gold"]
+
+repo_url           = "https://github.com/piptechfx-ui/ProjectTV.git"
+service_account_email = ""
+
+# Optional — create on a trusted machine with:  cat .env | base64 -w0
+# If left empty the VM will use .env.example and you can edit manually via SSH.
+production_env_b64 = ""
